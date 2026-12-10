@@ -9,6 +9,7 @@ import './walk.js';
 import './meals.js';
 import './dog.js';
 import './copilot.js';
+import './funfact.js';
 import './ha.js';
 import './system.js';
 import './slideshow.js';

@@ -572,38 +572,39 @@ import { createHold } from '../todo.js';
     });
   }
 
-  function shopping() {
-    var open = D.groceries.filter(function (g) { return !g.done; });
-    var recent = open.slice(-3).reverse();
-    return '<div class="label">Shopping</div>' +
-      '<div class="h-stat"><span class="num">' + open.length + '</span><small>items to get</small></div>' +
-      '<ul class="h-recent">' + recent.map(function (g) {
-        return '<li><i></i>' + App.esc(g.name) + '</li>';
-      }).join('') + '</ul>';
+  // The daily fun fact (js/funfact.js), written each morning by HA's Copilot Agent. Tap for recent ones.
+  function factHead(f) {
+    return (f.emoji ? '<span class="h-fact-emoji">' + App.esc(f.emoji) + '</span>' : '') + 'Fun fact' + (f.kicker ? ' · ' + App.esc(f.kicker) : '');
   }
-
-  function status() {
-    if (App.ha.ready) return haStatus();
-    var lights = D.devices.filter(function (d) { return d.type === 'light' && d.on; }).length;
-    var unlocked = D.devices.filter(function (d) { return d.type === 'lock' && !d.locked; });
-    var garage = D.devices.filter(function (d) { return d.type === 'garage'; })[0];
-    var secure = !unlocked.length && garage.state === 'closed';
-    var secText = secure ? 'All locked' : (garage.state !== 'closed' ? 'Garage open' : unlocked[0].name + ' unlocked');
-    return '<div class="label">Home</div>' +
-      '<div class="h-st-row">' + App.icon('bulb', 24) + '<b class="num">' + lights + '</b><span>lights on</span></div>' +
-      '<div class="h-st-row' + (secure ? '' : ' is-warn') + '">' + App.icon(secure ? 'lock' : 'unlock', 24) + '<span>' + secText + '</span></div>' +
-      '<div class="h-st-row">' + App.icon('thermo', 24) + '<b class="num">' + D.climate.current + '°</b><span>inside</span></div>';
+  function funFact() {
+    var f = App.funfact.fact();
+    if (!f) return '<div class="label">Fun fact</div><p class="h-fact-text h-fact-empty serif"><i>Today’s fun fact arrives in the morning.</i></p>';
+    return '<div class="label">' + factHead(f) + '</div><p class="h-fact-text serif">' + App.esc(f.fact) + '</p>';
   }
-
-  // Live from Home Assistant (js/ha.js): a tap turns that button's lights off if any are on, else on.
-  function haStatus() {
-    var loaded = !!App.ha.updated, inside = App.ha.inside();
-    return '<div class="label">Home</div>' + App.ha.lights().map(function (b) {
-      var state = !loaded ? '…' : !b.total ? 'None' : !b.on ? 'Off' : b.on === b.total ? 'On' : b.on + ' of ' + b.total + ' on';
-      return '<button class="h-st-row h-st-btn' + (b.on ? ' is-on' : '') + '" data-ha="' + b.id + '"' + (b.total ? '' : ' disabled') + '>' +
-        App.icon('bulb', 24) + '<span>' + App.esc(b.name) + '</span><b>' + state + '</b></button>';
-    }).join('') +
-      (inside == null ? '' : '<div class="h-st-row">' + App.icon('thermo', 24) + '<b class="num">' + inside + '°</b><span>inside</span></div>');
+  // Long facts step the text down until they fit the tile.
+  function fitFact(tile) {
+    var t = tile.querySelector('.h-fact-text');
+    if (!t) return;
+    var sizes = [32, 30, 28, 26, 24, 22, 20], i = 0;
+    t.style.fontSize = '';
+    if (!tile.clientHeight || App.phone) return;
+    while (tile.scrollHeight > tile.clientHeight + 1 && i < sizes.length) t.style.fontSize = sizes[i++] + 'px';
+  }
+  function paintFact() {
+    var tile = V.el.querySelector('.h-fact'), h = funFact();
+    if (!tile || h === tile._h) return;
+    tile._h = h; tile.innerHTML = h; fitFact(tile);
+  }
+  function factSheet() {
+    var list = App.funfact.history(), f = list[0] || App.funfact.fact();
+    if (!f) return;
+    var older = list.slice(1, 8);
+    App.sheet('<div class="sheet-pad"><div class="label">' + factHead(f) + '</div>' +
+      '<h2 class="sheet-h serif h-fact-big">' + App.esc(f.fact) + '</h2>' +
+      (older.length ? '<div class="label">Earlier</div><ul class="h-fact-list">' + older.map(function (x) {
+        var d = x.date ? new Date(x.date + 'T12:00:00') : null;
+        return '<li><b>' + (d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') + '</b><span>' + (x.emoji ? App.esc(x.emoji) + ' ' : '') + App.esc(x.fact) + '</span></li>';
+      }).join('') + '</ul>' : '') + '</div>');
   }
 
   function paint() {
@@ -617,19 +618,13 @@ import { createHold } from '../todo.js';
     fitLanes(el.querySelector('.h-lanes'));
     var side = el.querySelector('.h-chores');
     if (App.reminders) { side.className = 'h-chores h-pinned-tile card'; side.dataset.go = 'pinned'; side._h = null; paintTodos(); }
-    else { side.innerHTML = chores(); el.querySelector('.h-shop').innerHTML = shopping(); }
-    el.querySelector('.h-status').innerHTML = status();
+    else side.innerHTML = chores();
+    paintFact();
   }
-  // The to-do lists changed: just the pinned and shopping tiles, and only if their text did.
+  // The to-do lists changed: just the pinned tile, and only if its text did.
   function paintTodos() {
-    var side = V.el.querySelector('.h-pinned-tile'), shop = V.el.querySelector('.h-shop'), h;
+    var side = V.el.querySelector('.h-pinned-tile'), h;
     if (side && (h = pinned()) !== side._h) { side._h = h; side.innerHTML = h; fitPinned(side); }
-    if (shop && (h = shopping()) !== shop._h) { shop._h = h; shop.innerHTML = h; }
-  }
-
-  function photoCaption(s) {
-    var m = App.photoMeta(s.photos[0]);
-    V.el.querySelector('.h-photo-cap').innerHTML = '<b>' + (m.onThisDay ? 'On this day · ' : '') + m.kicker + '</b><span>' + App.esc(m.place) + '</span>';
   }
 
   App.register('home', {
@@ -642,33 +637,25 @@ import { createHold } from '../todo.js';
           '<div class="h-walk" role="button"></div>' +
           '<div class="h-main"><div class="h-hero-slot"></div><div class="h-lanes" style="grid-template-columns:repeat(' + D.people.length + ',1fr)"></div></div>' +
           '<div class="h-side">' +
-          '  <button class="h-photo" data-go="photos"><div class="h-photo-stage"></div><div class="h-photo-cap"></div></button>' +
+          '  <button class="h-fact card" data-fact></button>' +
           '  <button class="h-chores card"></button>' +
-          '  <div class="h-duo"><button class="h-shop card" data-go="shopping"></button>' +
-          (App.ha.ready ? '<div class="h-status card"></div>' : '<button class="h-status card" data-go="control"></button>') + '</div>' +
           '</div></div>';
         el.addEventListener('click', function (e) {
           var wk = e.target.closest('[data-walk]');
           if (wk) { walkTap(wk.dataset.walk); return; }
-          var h = e.target.closest('[data-ha]');
-          if (h) { App.ha.toggle(h.dataset.ha); return; }
+          if (e.target.closest('[data-fact]')) { factSheet(); return; }
           var ev = e.target.closest('[data-ev]');
           if (ev) { App.eventSheet(App.findEvent(ev.dataset.ev)); return; }
           var g = e.target.closest('[data-go]');
           if (g) { if (g.dataset.go === 'pinned') pinnedSheet(); else App.go(g.dataset.go); }
         });
-        // The tile is about 300×400: the small derivative (360×480) is plenty.
-        V.slides = new App.Slideshow(el.querySelector('.h-photo-stage'), { layout: 'cover', captions: false, interval: 12000, small: true, onChange: photoCaption });
         V.timer = null;
       }
       V.stale = false;
       paint();
-      V.slides.start();
     },
     // Back on screen (another tab, ambient or night was over it): catch up on what was skipped.
-    resume: function () { if (V.stale) { V.stale = false; paint(); } V.slides.start(); },
-    hide: function () { if (V.slides) V.slides.stop(); },
-    release: function () { if (V.slides) V.slides.clear(); }
+    resume: function () { if (V.stale) { V.stale = false; paint(); } }
   });
   function shown() { return V.el && V.el.firstChild && App.onScreen('home'); }
   // While Today is hidden or covered (ambient, night) nothing is painted; it catches up on return.
@@ -699,13 +686,9 @@ import { createHold } from '../todo.js';
   });
   App.on('todo', paintPinnedSheet);
   App.on('away', function () { if (shown()) paint(); else later(); });
-  App.on('ha', function () {
-    if (!shown()) return later();
-    var el = V.el.querySelector('.h-status'), h = el && status();
-    if (el && h !== el._html) { el._html = h; el.innerHTML = h; }
-  });
+  App.on('funfact', function () { if (shown()) paintFact(); else later(); });
   // The web fonts arrive after the first paint (font-display: swap): fit the hero title again.
   if (document.fonts && document.fonts.addEventListener) {
-    document.fonts.addEventListener('loadingdone', function () { if (shown()) fitHero(V.el); });
+    document.fonts.addEventListener('loadingdone', function () { if (shown()) { fitHero(V.el); var f = V.el.querySelector('.h-fact'); if (f) fitFact(f); } });
   }
 })();

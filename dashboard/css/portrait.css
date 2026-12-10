@@ -26,10 +26,9 @@
 
 /* ---------------------------------------------------------------- Today
    Grouped top to bottom: now + outside (clock, weather, and Maya's walk as a strip right under the
-   weather it's based on) / schedule (hero + lanes) / photo beside the list, with shopping + home under the list.
-   .h-side's tiles join the .home grid so they can be placed with the walk tile (a .home child).
-   The last row fits the Home tile's two light buttons + inside temperature (192px). */
-[data-orient="portrait"] .home { grid-template-rows: 172px 112px 452px minmax(0, 1fr) 192px; }
+   weather it's based on) / the day's fun fact / schedule (hero + lanes) / the pinned list.
+   .h-side's tiles join the .home grid so they can be placed with the walk tile (a .home child). */
+[data-orient="portrait"] .home { grid-template-rows: 172px 112px 150px minmax(0, 1fr) 236px; }
 [data-orient="portrait"] .h-clock { grid-column: 1 / 6; grid-row: 1; }
 [data-orient="portrait"] .h-time { font-size: 128px; }
 [data-orient="portrait"] .h-ampm { font-size: 24px; margin-left: 6px; }
@@ -69,18 +68,15 @@
 [data-orient="portrait"] .h-walk-back { order: 8; margin: 0 0 0 auto; align-self: center; }
 [data-orient="portrait"] .h-walk-x { order: 9; margin: 0 -8px 0 0; }
 
-[data-orient="portrait"] .h-main { grid-column: 1 / 13; grid-row: 3; grid-template-rows: 190px minmax(0, 1fr); }
+[data-orient="portrait"] .h-main { grid-column: 1 / 13; grid-row: 4; grid-template-rows: 190px minmax(0, 1fr); }
 [data-orient="portrait"] .h-lane { overflow: hidden; }
 [data-orient="portrait"] .h-ev { min-height: 46px; flex-direction: row; align-items: baseline; gap: 10px; padding: 10px 12px; }
 [data-orient="portrait"] .h-ev-t { flex: none; min-width: 36px; }
 [data-orient="portrait"] .h-lane .h-more { min-height: 28px; }
 
 [data-orient="portrait"] .h-side { display: contents; }
-/* The photo spans both bottom rows so it's portrait-shaped; the list and shopping + home stack beside it. */
-[data-orient="portrait"] .h-photo { grid-column: 1 / 6; grid-row: 4 / 6; }
-[data-orient="portrait"] .h-chores { grid-column: 6 / 13; grid-row: 4; min-height: 0; overflow: hidden; }
-[data-orient="portrait"] .h-duo { grid-column: 6 / 13; grid-row: 5; min-width: 0; }
-[data-orient="portrait"] .h-duo > * { min-width: 0; overflow: hidden; }
+[data-orient="portrait"] .h-fact { grid-column: 1 / 13; grid-row: 3; min-width: 0; padding: 16px 24px; gap: 6px; }
+[data-orient="portrait"] .h-chores { grid-column: 1 / 13; grid-row: 5; min-height: 0; overflow: hidden; }
 
 /* ---------------------------------------------------------------- Calendar */
 [data-orient="portrait"] .cal-head { flex-wrap: wrap; height: auto; row-gap: 10px; margin-bottom: 12px; }
@@ -134,8 +130,6 @@
 [data-orient="portrait"] .cap--m .cap-date { font-size: 52px; }
 [data-orient="portrait"] .ph-top { left: 20px; display: flex; justify-content: center; }
 [data-orient="portrait"] .ph-bottom { left: 24px; justify-content: center; }
-/* The Today tile is portrait-shaped, so every photo fills it */
-[data-orient="portrait"] .h-photo .slide--fit .fitimg { top: 0; left: 0; width: 100%; height: 100%; transform: none; object-fit: cover; object-position: 50% 30%; }
 
 /* ---------------------------------------------------------------- Home control: rooms on top, climate + cameras below */
 [data-orient="portrait"] .hc { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }

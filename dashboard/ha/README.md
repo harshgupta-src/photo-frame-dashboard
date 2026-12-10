@@ -199,6 +199,19 @@ whether to raise the daily food by ¼ cup (one change at a time; see `../WALKS.m
 answer on the Worker. On the bump day both phones are notified 30 min before breakfast, with a Done
 action. Run `script.maya_food_check` as an admin (the agent call needs one) to check now.
 
+## Daily fun fact
+
+`fun-fact.yaml` (copy to `/config/packages/fun_fact.yaml` with your Worker subdomain, and
+`fun-fact-context.py` to `/config/scripts/fun_fact_context.py`; it uses `frame_walk_auth`) writes the
+Today screen's Fun fact tile. At 05:00 (07:30 retries a failure) it reads the Worker's exact milestone
+counters (`GET /funfact/facts`: days, weeks and months since each date in the Worker secret
+`FUN_DATES`, e.g. `{"Harsh and Ambuja got married": "2026-05-22"}`, plus the dog's last accident,
+walks and km from Lifelog and the week's Copilot session titles), the next 45 days of the family
+calendars and the vault notes, and asks the HA Copilot Agent for one true, one-sentence fact. Money,
+health, work, immigration and job-search notes are never read, since the frame hangs in the kitchen.
+The last 30 facts go into the prompt so it doesn't repeat itself. Run `script.fun_fact_daily` with
+`force: true` as an admin to write a new one now.
+
 ## Maya away (sitter)
 
 `maya-away.yaml` (copy to `/config/packages/maya_away.yaml`) tells HA and the frame when the dog is

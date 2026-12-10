@@ -15,6 +15,9 @@
 //   /walk, /walks*  the dog walk log (walkapi.js, ../../WALKS.md): an adapter over the walks kept in
 //        Lifelog (secrets LIFELOG_URL, LIFELOG_TOKEN), mirrored to the family calendar
 //   GET  /dog        the dog tab's meals, weigh-ins and walk distances from Lifelog (dogapi.js)
+//   GET  /funfact, PUT /funfact  the Today screen's daily fun fact, written each morning by Home
+//        Assistant's Copilot Agent; GET /funfact/facts the milestone counters it's written from
+//        (funfact.js, ../ha/fun-fact.yaml; READ_KEY or WALK_KEY in a header; secret FUN_DATES)
 //   /agent/calendars, /agent/events*  calendar read/write for household agents via the Home Brain
 //        gateway (agentcal.js; Bearer AGENT_CAL_KEY, calendars in secret AGENT_CALENDARS)
 //   /copilot, /copilot/session, POST /copilot/push  Copilot sessions and usage for the Agents tab,
@@ -35,7 +38,7 @@
 // entry with exactly those walkers), HA_WALK_WEBHOOK_URL (pinged on walk changes), WALK_KEY (default:
 // derived from PUSH_TOKEN, see walkapi.js), LIFELOG_WALK_TYPE, DOG_BIRTHDAY (YYYY-MM-DD, for the food check in food.js), AGENT_CAL_KEY (default: derived from PUSH_TOKEN), AGENT_CALENDARS,
 // COPILOT_KEY (default: derived from PUSH_TOKEN), VAULT_MCP_URL + VAULT_MCP_TOKEN (recipes), RECIPES_PATH,
-// OWNTRACKS_USERS ({"<user>": {"password", "walker"}}), OWNTRACKS_HOME ("lat,lon").
+// FUN_DATES ({"label": "YYYY-MM-DD"}, the fun fact's milestones), OWNTRACKS_USERS ({"<user>": {"password", "walker"}}), OWNTRACKS_HOME ("lat,lon").
 import { listCalendars, calendarObjects, calKey } from './icloud.js';
 import { expandICS } from './ics.js';
 import { readAlbum, attachPlaces, GEO_MAX_LOOKUPS } from './photos.js';
@@ -45,6 +48,7 @@ import { copilotRoute } from './copilot.js';
 import { agentCalAccess, agentCalRoute } from './agentcal.js';
 import { dogRoute, mapTile } from './dogapi.js';
 import { mealRoute } from './meals.js';
+import { funFactRoute } from './funfact.js';
 import { recipesRoute } from './recipes.js';
 import { owntracksPost, setupPage, forgetWalks, keepHaRoute } from './owntracks.js';
 
@@ -271,6 +275,10 @@ export default {
     }
     if (url.pathname === '/dog' || url.pathname.startsWith('/dog/food')) {
       const r = await dogRoute(req, url, env, await walkAccess(req, env, same));
+      return json(r.body, r.status);
+    }
+    if (url.pathname === '/funfact' || url.pathname === '/funfact/facts') {
+      const r = await funFactRoute(req, url, env, await walkAccess(req, env, same));
       return json(r.body, r.status);
     }
     if (url.pathname === '/copilot' || url.pathname.startsWith('/copilot/')) {

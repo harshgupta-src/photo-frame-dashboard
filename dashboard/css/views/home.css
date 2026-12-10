@@ -151,17 +151,7 @@
 .h-more { min-height: 36px; margin-top: auto; font-size: 16px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); text-align: left; padding: 0 12px; }
 
 /* ---- side column */
-.h-side { grid-column: 8 / 13; display: grid; grid-template-rows: 1fr 142px 150px; gap: 16px; min-height: 0; }
-.h-photo { position: relative; border-radius: var(--r); overflow: hidden; background: var(--paper-2); display: block; width: 100%; }
-.h-photo-stage { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.h-photo-cap {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 14px;
-  background: linear-gradient(0deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0));
-  color: #fff; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-}
-.h-photo-cap b { font-size: var(--fs-min); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.h-photo-cap span { font-family: var(--serif); font-size: 20px; font-style: italic; }
-
+.h-side { grid-column: 8 / 13; display: grid; grid-template-rows: 262px minmax(0, 1fr); gap: 16px; min-height: 0; }
 .h-chores { display: flex; flex-direction: column; gap: 8px; }
 .h-rings { display: flex; justify-content: space-between; }
 .h-ring { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -177,25 +167,16 @@
 .h-pinned-tile .h-more { min-height: 0; padding: 0; margin-top: 0; font-size: 14px; }
 .h-pinned-empty { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink-2); }
 
-.h-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.h-shop, .h-status { display: flex; flex-direction: column; gap: 4px; }
-.h-stat { display: flex; align-items: baseline; gap: 8px; }
-.h-stat .num { font-size: 56px; line-height: .9; }
-.h-stat small { font-size: 16px; color: var(--mute); }
-.h-recent li { font-size: 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; line-height: 1.35; }
-.h-recent i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
-.h-st-row { display: flex; align-items: center; gap: 8px; font-size: 17px; min-height: 30px; }
-.h-st-row b { font-size: 24px; }
-.h-st-row span { color: var(--ink-2); }
-.h-st-row.is-warn { color: #B45F00; font-weight: 800; }
-.h-st-row.is-warn span { color: inherit; }
-.h-st-btn { min-height: 48px; margin: 0 -10px; padding: 0 10px; width: calc(100% + 20px); border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 17px; text-align: left; }
-.h-st-btn span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-st-btn b { font-size: 16px; font-weight: 800; color: var(--mute); white-space: nowrap; }
-.h-st-btn.is-on { background: rgb(var(--warm-rgb) / .28); }
-.h-st-btn.is-on b, .h-st-btn.is-on span { color: var(--ink); }
-.h-st-btn:active { transform: scale(.97); }
-.h-st-btn:disabled { opacity: .5; }
+/* Daily fun fact (js/funfact.js): the side column's top tile, right under the walk; fitFact in
+   views/home.js steps long facts down to fit */
+.h-fact { display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left; min-height: 0; overflow: hidden; background: rgb(var(--warm-rgb) / .32); }
+.h-fact .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.h-fact-emoji { margin-right: 8px; letter-spacing: 0; font-size: 1.5em; line-height: 0; vertical-align: -.12em; }
+.h-fact-text { font-size: 34px; line-height: 1.14; color: var(--ink); overflow-wrap: anywhere; }
+.h-fact-empty { color: var(--ink-2); }
+.h-fact-big { font-size: 40px; line-height: 1.15; }
+.h-fact-list li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.3; }
+.h-fact-list b { flex: none; width: 72px; white-space: nowrap; font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); padding-top: 3px; }
 
 /* Pinned list sheet: add, tick, tap to edit */
 .pl-sync { margin-left: 10px; color: var(--alert); }
