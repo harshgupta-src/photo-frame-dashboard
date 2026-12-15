@@ -21,5 +21,6 @@ import './views/control.js';
 import './views/agents.js';
 import './views/dog.js';
 import './views/recipes.js';
+import './views/trips.js';
 import './views/ambient.js';
 import './diag.js';

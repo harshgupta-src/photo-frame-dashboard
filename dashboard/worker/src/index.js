@@ -22,6 +22,9 @@
 //        gateway (agentcal.js; Bearer AGENT_CAL_KEY, calendars in secret AGENT_CALENDARS)
 //   /copilot, /copilot/session, POST /copilot/push  Copilot sessions and usage for the Agents tab,
 //        pushed by the Mac and the HA Copilot Agent add-on (copilot.js, ../../COPILOT.md; Bearer COPILOT_KEY)
+//   /trips, /trips/api/*  Trip Desk, Harsh's itinerary app, for phones and browsers: its web build (uploaded to KV),
+//        itinerary notes read/written through the Home Brain gateway, and Fare Hawk's flight prices
+//        (trips.js, ../../TRIPS.md; secrets TRIPS_MCP_TOKEN, TRIPS_KEY)
 //   POST /owntracks  the phones' OwnTracks app (Basic auth, secret OWNTRACKS_USERS): GPS fixes kept only
 //        during walks, and the reply switches the phone to move mode while its person is on a walk
 //   GET  /owntracks/setup/<user>  ?key=READ_KEY  the "Install in OwnTracks" page (owntracks.js, ../../WALKS.md)
@@ -38,6 +41,7 @@
 // entry with exactly those walkers), HA_WALK_WEBHOOK_URL (pinged on walk changes), WALK_KEY (default:
 // derived from PUSH_TOKEN, see walkapi.js), LIFELOG_WALK_TYPE, DOG_BIRTHDAY (YYYY-MM-DD, for the food check in food.js), AGENT_CAL_KEY (default: derived from PUSH_TOKEN), AGENT_CALENDARS,
 // COPILOT_KEY (default: derived from PUSH_TOKEN), VAULT_MCP_URL + VAULT_MCP_TOKEN (recipes), RECIPES_PATH,
+// TRIPS_MCP_TOKEN, TRIPS_KEY (default: derived from PUSH_TOKEN), TRIPS_PATH (trips.js),
 // FUN_DATES ({"label": "YYYY-MM-DD"}, the fun fact's milestones), OWNTRACKS_USERS ({"<user>": {"password", "walker"}}), OWNTRACKS_HOME ("lat,lon").
 import { listCalendars, calendarObjects, calKey } from './icloud.js';
 import { expandICS } from './ics.js';
@@ -50,6 +54,7 @@ import { dogRoute, mapTile } from './dogapi.js';
 import { mealRoute } from './meals.js';
 import { funFactRoute } from './funfact.js';
 import { recipesRoute } from './recipes.js';
+import { tripsApi, tripsAsset } from './trips.js';
 import { owntracksPost, setupPage, forgetWalks, keepHaRoute } from './owntracks.js';
 
 const DAY = 864e5;
@@ -289,6 +294,24 @@ export default {
       } catch (e) {
         return json({ error: e.message }, 500);
       }
+    }
+    if (url.pathname === '/trips' || url.pathname.startsWith('/trips/')) {
+      const keyOk = same(req.headers.get('X-Frame-Key') || url.searchParams.get('key') || '', env.READ_KEY) || same(cookieKey(req), env.READ_KEY);
+      if (url.pathname.startsWith('/trips/api/')) {
+        const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+        const r = await tripsApi(req, url, env, { read: keyOk, push: same(bearer, await walkKey(env, 'TRIPS_KEY')) });
+        return json(r.body, r.status);
+      }
+      if (req.method !== 'GET') return json({ error: 'not found' }, 404);
+      if (!keyOk) return new Response('Not authorised', { status: 401, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
+      if (url.pathname === '/trips') return Response.redirect(new URL('/trips/' + url.search, url).toString(), 302);
+      const res = await tripsAsset(url, env);
+      if (!same(url.searchParams.get('key') || '', env.READ_KEY)) return res;
+      // Opened straight from a link with ?key=: sign the browser in, as the dashboard does.
+      const signed = new Response(res.body, res);
+      signed.headers.set('Cache-Control', 'no-store');
+      signed.headers.append('Set-Cookie', `frame_key=${encodeURIComponent(env.READ_KEY)}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
+      return signed;
     }
     if (url.pathname.startsWith('/agent/')) {
       const r = await agentCalRoute(req, url, env, ctx, await agentCalAccess(req, env, same));

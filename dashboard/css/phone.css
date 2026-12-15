@@ -49,7 +49,7 @@ html[data-phone] .rail-item {
 }
 html[data-phone] .rail-item .i { width: 25px; height: 25px; stroke-width: 1.8; }
 html[data-phone] .rail-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Eight tabs on a 375 pt phone: "Shopping" and "Photos" ran into each other at 10 px. */
+/* Nine tabs on a 375 pt phone: "Shopping" and "Photos" ran into each other at 10 px. */
 @media (max-width: 389px) { html[data-phone] .rail-item { font-size: 9px; letter-spacing: -.01em; } }
 html[data-phone] .rail-item.is-active { background: none; color: var(--ink); }
 html[data-phone] .rail-item.is-active .i { stroke-width: 2.4; }

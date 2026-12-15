@@ -12,11 +12,12 @@ const DEFAULT_PATH = 'Areas/Hobbies/Recipes';
 export class VaultError extends Error {}
 
 // One stateless MCP tools/call. The gateway answers with JSON, or an SSE stream when it prefers.
-async function mcpCall(env, name, args) {
+// trips.js reuses it with its own token.
+export async function mcpCall(env, name, args, token = env.VAULT_MCP_TOKEN) {
   const r = await fetch(env.VAULT_MCP_URL, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + env.VAULT_MCP_TOKEN,
+      Authorization: 'Bearer ' + token,
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
     },
