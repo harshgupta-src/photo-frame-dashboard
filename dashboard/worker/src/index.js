@@ -25,6 +25,8 @@
 //   /trips, /trips/api/*  Trip Desk, Harsh's itinerary app, for phones and browsers: its web build (uploaded to KV),
 //        itinerary notes read/written through the Home Brain gateway, and Fare Hawk's flight prices
 //        (trips.js, ../../TRIPS.md; secrets TRIPS_MCP_TOKEN, TRIPS_KEY)
+//   /missions/api/*  the phones' Missions tab: a proxy to Life OS (missions + the concierge) on the VM, as the
+//        person whose Home Assistant token is in X-HA-Token (missions.js, ../../MISSIONS.md; secrets LIFE_OS_URL, LIFE_OS_KEY)
 //   POST /owntracks  the phones' OwnTracks app (Basic auth, secret OWNTRACKS_USERS): GPS fixes kept only
 //        during walks, and the reply switches the phone to move mode while its person is on a walk
 //   GET  /owntracks/setup/<user>  ?key=READ_KEY  the "Install in OwnTracks" page (owntracks.js, ../../WALKS.md)
@@ -42,7 +44,7 @@
 // derived from PUSH_TOKEN, see walkapi.js), LIFELOG_WALK_TYPE, DOG_BIRTHDAY (YYYY-MM-DD, for the food check in food.js), AGENT_CAL_KEY (default: derived from PUSH_TOKEN), AGENT_CALENDARS,
 // COPILOT_KEY (default: derived from PUSH_TOKEN), VAULT_MCP_URL + VAULT_MCP_TOKEN (recipes), RECIPES_PATH,
 // TRIPS_MCP_TOKEN, TRIPS_KEY (default: derived from PUSH_TOKEN), TRIPS_PATH (trips.js),
-// FUN_DATES ({"label": "YYYY-MM-DD"}, the fun fact's milestones), OWNTRACKS_USERS ({"<user>": {"password", "walker"}}), OWNTRACKS_HOME ("lat,lon").
+// FUN_DATES ({"label": "YYYY-MM-DD"}, the fun fact's milestones), LIFE_OS_URL + LIFE_OS_KEY (missions.js), OWNTRACKS_USERS ({"<user>": {"password", "walker"}}), OWNTRACKS_HOME ("lat,lon").
 import { listCalendars, calendarObjects, calKey } from './icloud.js';
 import { expandICS } from './ics.js';
 import { readAlbum, attachPlaces, GEO_MAX_LOOKUPS } from './photos.js';
@@ -55,6 +57,7 @@ import { mealRoute } from './meals.js';
 import { funFactRoute } from './funfact.js';
 import { recipesRoute } from './recipes.js';
 import { tripsApi, tripsAsset } from './trips.js';
+import { missionsRoute } from './missions.js';
 import { owntracksPost, setupPage, forgetWalks, keepHaRoute } from './owntracks.js';
 
 const DAY = 864e5;
@@ -62,7 +65,7 @@ const EVENTS_TTL = 300;
 const PHOTOS_TTL = 600; // iCloud's signed image URLs last ~15-20 min; /photo refreshes on expiry anyway
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Frame-Key, X-Walk-Key, X-Agent, X-Agent-Person',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Frame-Key, X-Walk-Key, X-Agent, X-Agent-Person, X-HA-Token',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
 };
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -312,6 +315,10 @@ export default {
       signed.headers.set('Cache-Control', 'no-store');
       signed.headers.append('Set-Cookie', `frame_key=${encodeURIComponent(env.READ_KEY)}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
       return signed;
+    }
+    if (url.pathname.startsWith('/missions/api/')) {
+      const keyOk = canRead(req, url, env) || same(cookieKey(req), env.READ_KEY);
+      return missionsRoute(req, url, env, keyOk, CORS);
     }
     if (url.pathname.startsWith('/agent/')) {
       const r = await agentCalRoute(req, url, env, ctx, await agentCalAccess(req, env, same));

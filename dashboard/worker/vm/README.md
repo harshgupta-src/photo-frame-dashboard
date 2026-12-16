@@ -1,7 +1,8 @@
 # frame-data on the Azure VM
 
 The `frame-data` Worker (`worker/src`) serves the dashboard and its API: events, photos, walks, meals, recipes,
-reminders and Copilot. It runs on the household Azure VM (`harsh-ha.eastus.cloudapp.azure.com`) under
+reminders and Copilot. It also proxies the Missions tab to Life OS, which runs next to it on `127.0.0.1:8792`
+(`src/missions.js`, [MISSIONS.md](../../MISSIONS.md)). It runs on the household Azure VM (`harsh-ha.eastus.cloudapp.azure.com`) under
 [Miniflare](https://github.com/cloudflare/workers-sdk/tree/main/packages/miniflare), which embeds workerd,
 the open-source Workers runtime. The same code that ran on Cloudflare runs there unchanged.
 

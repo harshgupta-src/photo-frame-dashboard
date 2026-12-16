@@ -104,6 +104,9 @@ export function createWebHA(opts) {
   return {
     signedIn: function () { return !!load(); },
     call: call,
+    // A current access token (refreshed when it's about to expire), for services that check who's asking
+    // with HA themselves (Life OS, MISSIONS.md).
+    token: access,
     // The ?code= HA redirected back with, swapped for tokens.
     exchange: function (code) {
       return token({ grant_type: 'authorization_code', code: code }).then(function (j) {

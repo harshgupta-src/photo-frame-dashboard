@@ -8,7 +8,7 @@
 //   App.ha.lights()   [{ id, name, ids, on, total }] for the Home card's buttons
 //   App.ha.toggle(id) turn a button's lights off if any are on, otherwise on
 //   App.ha.call(method, path, body)  raw call (only the kiosk's allowed paths, on both transports)
-//   App.ha.web        phone sign-in: { signedIn, signIn(), useToken(t), signOut() }, or null on the frame
+//   App.ha.web        phone sign-in: { signedIn, signIn(), useToken(t), signOut(), token() }, or null on the frame
 // VITE_HA_ROOM in .env.local adds a room button, "Name:pattern" with * as a wildcard, e.g.
 // "Living room:light.living_room_*". An "All lights" button is always there.
 // Emits 'ha' with the changed entity ids, only when something changed.
@@ -68,6 +68,7 @@ import { WATCH_DOMAINS, fromPoll, parsePush, applyPush } from './hastate.js';
       },
       useToken: function (t) { return api.useToken(t).then(function () { location.reload(); }); },
       signOut: function () { return api.signOut().then(function () { location.reload(); }); },
+      token: function () { return api.token(); },
       call: function (method, path, body) {
         return api.call(method, path, body).catch(function (e) {
           if (e.message === 'signed out' && web.signedIn) {

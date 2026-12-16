@@ -44,12 +44,13 @@ html[data-phone] .rail {
 html[data-phone][data-theme="dark"] .rail { background: rgba(22, 21, 19, .82); }
 html[data-phone] .rail-item {
   flex: 1; min-width: 0; height: var(--tabbar); padding-top: 6px; justify-content: flex-start; gap: 3px;
-  font-size: 10px; font-weight: 600; font-stretch: 100%; letter-spacing: 0; text-transform: none;
+  font-size: 10px; font-weight: 600; font-stretch: 70%; letter-spacing: 0; text-transform: none;
   color: var(--mute);
 }
 html[data-phone] .rail-item .i { width: 25px; height: 25px; stroke-width: 1.8; }
 html[data-phone] .rail-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Nine tabs on a 375 pt phone: "Shopping" and "Photos" ran into each other at 10 px. */
+/* Ten tabs: labels use Archivo's condensed width (70%, like the frame's rail) so "Calendar" and "Missions" fit
+   a 39 pt tab. On a 375 pt phone "Shopping" and "Photos" ran into each other at 10 px. */
 @media (max-width: 389px) { html[data-phone] .rail-item { font-size: 9px; letter-spacing: -.01em; } }
 html[data-phone] .rail-item.is-active { background: none; color: var(--ink); }
 html[data-phone] .rail-item.is-active .i { stroke-width: 2.4; }

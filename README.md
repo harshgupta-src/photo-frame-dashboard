@@ -76,7 +76,9 @@ the dog's own tab charts meals, walks, pee/poop and weight, plan vs what happene
 [WALKS.md](dashboard/WALKS.md). The Agents tab shows GitHub Copilot sessions and usage, pushed by
 the Mac and a Home Assistant add-on; see [COPILOT.md](dashboard/COPILOT.md). A Recipes tab, shown
 only on phones and tablets (never on the frame), reads recipe notes from the Obsidian vault; see
-[RECIPES.md](dashboard/RECIPES.md). A Trips tab (also phones, tablets and browsers only) embeds Trip Desk, an
+[RECIPES.md](dashboard/RECIPES.md). A Missions tab (phones and tablets too) breaks life goals into deliverables, tasks and habits, with a
+concierge you chat with that plans across them; the data and the concierge live in
+[Life OS](https://github.com/harshgupta-src/life-os) on the same VM, see [MISSIONS.md](dashboard/MISSIONS.md). A Trips tab (also phones, tablets and browsers only) embeds Trip Desk, an
 itinerary app served by the same Worker; see [TRIPS.md](dashboard/TRIPS.md). The same dashboard installs on an
 iPhone as a home-screen app, and each deploy updates the phones too; see [IPHONE.md](dashboard/IPHONE.md).
 Photos come from an iCloud Shared Album (`PHOTO_ALBUM`; the Worker's `/photos`). Each photo's caption
