@@ -53,6 +53,19 @@ test('itineraries are read with the trips token, skipping the format note and fo
   assert.ok(calls.every((c) => c[2] === 'Bearer trip-tok'));
 });
 
+test('the last complete read is kept and served while the vault is unreachable', async () => {
+  const e = env();
+  assert.equal((await call(e, 'GET', '/itineraries/cached')).body, null);
+  gateway({ 'Areas/Travel/Itineraries/A.md': { v: '1', c: 'a' } });
+  const live = await call(e, 'GET', '/itineraries');
+  globalThis.fetch = async () => { throw new Error('unreachable (timeout)'); };
+  assert.equal((await call(e, 'GET', '/itineraries')).status, 500);
+  assert.deepEqual((await call(e, 'GET', '/itineraries/cached')).body, live.body);
+  assert.equal((await call(e, 'PUT', '/itineraries/cached', { at: 'x', notes: [] }, PUSH)).status, 400);
+  assert.equal((await call(e, 'PUT', '/itineraries/cached', { at: 'x', notes: [{ path: 'p' }] }, PUSH)).status, 200);
+  assert.equal((await call(e, 'GET', '/itineraries/cached')).body.at, 'x');
+});
+
 test('writes pass ifMatch through and a stale version becomes a 409', async () => {
   const notes = { 'Areas/Travel/Itineraries/A.md': { v: '1', c: 'a' } };
   gateway(notes);

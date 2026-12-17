@@ -3,6 +3,7 @@
 //   GET  /trips/*                  the app itself: a web build that trip-desk uploads (PUT /trips/api/assets),
 //                                  kept in KV. Same key as the dashboard (frame_key cookie or ?key=).
 //   GET  /trips/api/itineraries    {at, notes: [{path, version, content}]} for every note in TRIPS_PATH
+//   GET  /trips/api/itineraries/cached  the last complete /itineraries answer (or null), for when the vault is down
 //   GET  /trips/api/note?path=     one note {path, version, content}
 //   PUT  /trips/api/note           {path, content, ifMatch} → the vault (only .md files inside TRIPS_PATH)
 //   GET  /trips/api/geocode?q=     {lat, lng} or null, from OpenStreetMap's Nominatim, cached in KV
@@ -13,6 +14,7 @@
 //   PUT  /trips/api/flights        the export JSON
 //   GET  /trips/api/flights/requests   queued searches (marked active as they're handed out)
 //   POST /trips/api/flights/requests   {id, state: done | failed, result}
+//   PUT  /trips/api/itineraries/cached  {at, notes} seeds that snapshot (e.g. from the desktop app's cache)
 //   PUT  /trips/api/assets         {files: {"index.html": {type, b64}, ...}} replaces the web app
 // Secrets: VAULT_MCP_URL (shared with recipes), TRIPS_MCP_TOKEN (the gateway's trip-desk token: vault list/read/
 // write under Areas/Travel), TRIPS_KEY. Optional: TRIPS_PATH (default Areas/Travel/Itineraries).
@@ -22,6 +24,7 @@ const DEFAULT_PATH = 'Areas/Travel/Itineraries';
 const MAX_SEARCHES = 20;
 const SEARCH_TTL = 2 * 3600e3; // a request Fare Hawk never finished is reported failed after this
 const GEO_MISS_DAYS = 30;
+const SNAPSHOT = 'trips-itineraries';
 
 const folder = (env) => String(env.TRIPS_PATH || DEFAULT_PATH).replace(/\/+$/, '');
 const out = (status, body) => ({ status, body });
@@ -47,7 +50,10 @@ async function itineraries(env) {
     notes.push(...await Promise.all(files.slice(i, i + 6).map((f) =>
       readNote(env, `${dir}/${f}`).catch((e) => ({ path: `${dir}/${f}`, error: e.message })))));
   }
-  return { at: new Date().toISOString(), notes };
+  const r = { at: new Date().toISOString(), notes };
+  // The vault lives on Home Assistant at home; keep the last full read so the app still shows trips when it's down.
+  if (notes.length && notes.every((n) => !n.error)) await env.DATA.put(SNAPSHOT, JSON.stringify(r));
+  return r;
 }
 
 // --- geocoding -------------------------------------------------------------------------------------------
@@ -153,6 +159,12 @@ export async function tripsApi(req, url, env, access) {
         await saveSearches(env, list);
         return out(200, { ok: true });
       }
+      if (p === '/itineraries/cached' && m === 'PUT') {
+        const b = await json(req);
+        if (!b || typeof b.at !== 'string' || !Array.isArray(b.notes) || !b.notes.length) return out(400, { error: 'expected {at, notes}' });
+        await env.DATA.put(SNAPSHOT, JSON.stringify({ at: b.at, notes: b.notes }));
+        return out(200, { ok: true });
+      }
       if (p === '/assets' && m === 'PUT') return await putAssets(env, await json(req));
     }
     if (!access.read) return out(401, { error: 'unauthorized' });
@@ -160,6 +172,7 @@ export async function tripsApi(req, url, env, access) {
       if (!env.VAULT_MCP_URL || !env.TRIPS_MCP_TOKEN) throw new VaultError('trips are not configured (VAULT_MCP_URL, TRIPS_MCP_TOKEN)');
     };
     if (p === '/itineraries' && m === 'GET') { vault(); return out(200, await itineraries(env)); }
+    if (p === '/itineraries/cached' && m === 'GET') return out(200, await env.DATA.get(SNAPSHOT, 'json'));
     if (p === '/note' && m === 'GET') {
       vault();
       const path = url.searchParams.get('path');
