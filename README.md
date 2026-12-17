@@ -65,6 +65,10 @@ Settings → About before you follow any guide:
 
 ## The dashboard
 
+> **Moved:** the dashboard now lives in its own repo, [home-hq](https://github.com/harshgupta-src/home-hq)
+> (private), with its full history. It runs on the frame, phones, iPads, browsers and a Mac app there.
+> `dashboard/` below is the last copy from before the move and is no longer updated.
+
 [`dashboard/`](dashboard) is the family dashboard we run on the BIUFRAME (it uses mock data): a Vite
 web app served by the `frame-data` Worker, which runs under workerd on an Azure VM behind a thin
 Cloudflare Workers proxy ([why and how](dashboard/worker/vm/README.md)). `dashboard/kiosk/` is a small full-screen WebView Android app,
