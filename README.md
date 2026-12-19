@@ -65,32 +65,14 @@ Settings → About before you follow any guide:
 
 ## The dashboard
 
-> **Moved:** the dashboard now lives in its own repo, [home-hq](https://github.com/harshgupta-src/home-hq)
-> (private), with its full history. It runs on the frame, phones, iPads, browsers and a Mac app there.
-> `dashboard/` below is the last copy from before the move and is no longer updated.
-
-[`dashboard/`](dashboard) is the family dashboard we run on the BIUFRAME (it uses mock data): a Vite
-web app served by the `frame-data` Worker, which runs under workerd on an Azure VM behind a thin
-Cloudflare Workers proxy ([why and how](dashboard/worker/vm/README.md)). `dashboard/kiosk/` is a small full-screen WebView Android app,
-built without Gradle, that shows it. Hold two fingers still for 1.5 s to open a menu for the
-launcher, Android settings, and reloading. On frames without system navigation, optional floating
-**Back** and **Dashboard** buttons help; see the [kiosk guide](dashboard/kiosk/README.md). The Today
-screen's dog walk tile is also a walk timer that logs walks to Lifelog and the family calendar, and
-the dog's own tab charts meals, walks, pee/poop and weight, plan vs what happened; see
-[WALKS.md](dashboard/WALKS.md). The Agents tab shows GitHub Copilot sessions and usage, pushed by
-the Mac and a Home Assistant add-on; see [COPILOT.md](dashboard/COPILOT.md). A Recipes tab, shown
-only on phones and tablets (never on the frame), reads recipe notes from the Obsidian vault; see
-[RECIPES.md](dashboard/RECIPES.md). A Missions tab (phones and tablets too) breaks life goals into deliverables, tasks and habits, with a
-concierge you chat with that plans across them; the data and the concierge live in
-[Life OS](https://github.com/harshgupta-src/life-os) on the same VM, see [MISSIONS.md](dashboard/MISSIONS.md). A Trips tab (also phones, tablets and browsers only) embeds Trip Desk, an
-itinerary app served by the same Worker; see [TRIPS.md](dashboard/TRIPS.md). The same dashboard installs on an
-iPhone as a home-screen app, and each deploy updates the phones too; see [IPHONE.md](dashboard/IPHONE.md).
-Photos come from an iCloud Shared Album (`PHOTO_ALBUM`; the Worker's `/photos`). Each photo's caption
-shows where it was taken ("Lisbon, Portugal"): the Worker decodes the album's location and names it
-with OpenStreetMap's Nominatim, cached in KV per ~1 km spot, at most 15 new spots per refresh. Like
-Apple Photos' memories, photos from today's date in earlier years are shown "On this day" four times
-as often, and those from within 3 days of it ("2 years ago this week") twice as often, spread through
-the slideshow.
+The family dashboard we run on the BIUFRAME (Home HQ) lives in its own private repo,
+[home-hq](https://github.com/harshgupta-src/home-hq), with its full history. It moved out of this
+repo's `dashboard/` folder in December 2026. There it's a Vite web app served by the `frame-data`
+Worker (workerd on an Azure VM behind a thin Cloudflare Workers proxy), and it runs on the frame, phones,
+iPads, browsers and a Mac app ([SURFACES.md](https://github.com/harshgupta-src/home-hq/blob/main/SURFACES.md)). The kiosk app that shows it on the frame,
+a small full-screen WebView Android app built without Gradle, is in home-hq's
+[`kiosk/`](https://github.com/harshgupta-src/home-hq/blob/main/kiosk/README.md). Links in the device notes to `dashboard/kiosk/` and other `dashboard/`
+paths now live under the same paths in home-hq.
 
 ## For agents: start here
 
